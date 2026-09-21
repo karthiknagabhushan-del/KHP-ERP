@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.contrib.admin import ModelAdmin, register
 from django.contrib.auth.models import Group
 
@@ -11,6 +12,17 @@ class DepartmentAdmin(ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("name", "code")
     autocomplete_fields = ("manager",)
+    actions = ("activate_departments", "deactivate_departments")
+
+    @admin.action(description="Activate selected departments")
+    def activate_departments(self, request, queryset):
+        updated = queryset.update(is_active=True)
+        self.message_user(request, f"{updated} department(s) activated.")
+
+    @admin.action(description="Deactivate selected departments")
+    def deactivate_departments(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, f"{updated} department(s) deactivated.")
 
 
 @register(SystemConfiguration, site=admin_site)
